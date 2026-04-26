@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="height: 100px; background-color: var(--primary-blue);"></div>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2 class="fw-bold m-0">Admin Control Tower</h2>
+        <button class="btn btn-primary rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#addFlightModal">
+            + Add New Flight
+        </button>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 border-start border-primary border-5">
+                <p class="text-muted small fw-bold mb-1">TOTAL BOOKINGS</p>
+                <h3 class="fw-bold">{{ stats.total }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 border-start border-success border-5">
+                <p class="text-muted small fw-bold mb-1">TOTAL REVENUE</p>
+                <h3 class="fw-bold">${{ revenue }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 border-start border-info border-5">
+                <p class="text-muted small fw-bold mb-1">ACTIVE FLIGHTS</p>
+                <h3 class="fw-bold">{{ flights|length }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold text-muted small text-uppercase mb-4">Popular Destinations</h6>
+                    {% if popular_routes %}
+                        {% for route in popular_routes %}
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fw-semibold">{{ route.destination }}</span>
+                            <span class="badge bg-primary-light text-primary rounded-pill px-3">{{ route.count }} Bookings</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted small">No data yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold text-muted small text-uppercase mb-4">Recent Transactions</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr class="text-muted small">
+                                    <th>Passenger</th>
+                                    <th>PNR</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th class="text-end">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if recent_bookings %}
+                                    {% for rb in recent_bookings %}
+                                    <tr>
+                                        <td><div class="fw-bold">{{ rb.user_name }}</div></td>
+                                        <td><span class="text-primary font-monospace">{{ rb.pnr }}</span></td>
+                                        <td class="fw-semibold">${{ rb.total_amount }}</td>
+                                        <td class="small text-muted">{{ rb.booking_date.strftime('%d %b') }}</td>
+                                        <td class="text-end">
+                                            <span class="badge bg-success-light text-success rounded-pill small">Paid</span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h5 class="fw-bold mb-3">Flight Management</h5>
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr class="small text-uppercase text-muted">
+                        <th class="ps-4 py-3">Flight / Airline</th>
+                        <th>Route</th>
+                        <th>Departure</th>
+                        <th>Price</th>
+                        <th class="pe-4 text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in flights %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="fw-bold text-dark">{{ f.flight_number }}</div>
+                            <div class="small text-muted">{{ f.airline }}</div>
+                        </td>
+                        <td>{{ f.source }} → {{ f.destination }}</td>
+                        <td>{{ f.departure_time.strftime('%d %b, %H:%M') }}</td>
+                        <td class="fw-bold text-success">${{ f.economy_price }}</td>
+                        <td class="pe-4 text-end">
+                            <div class="btn-group shadow-sm rounded-pill overflow-hidden">
+                                <button class="btn btn-sm btn-white border-end" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#editFlightModal{{ f.id }}">
+                                    Edit
+                                </button>
+                                <form action="{{ url_for('admin_cancel_flight', flight_id=f.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Stop all bookings and cancel this flight?');">
+                                    <button type="submit" class="btn btn-sm btn-white text-danger">Cancel</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% for f in flights %}
+<div class="modal fade" id="editFlightModal{{ f.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="{{ url_for('edit_flight', flight_id=f.id) }}" method="POST" class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-0">
+                <h5 class="fw-bold">Edit Flight {{ f.flight_number }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 text-start">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">UPDATE ECONOMY PRICE ($)</label>
+                    <input type="number" name="price" class="form-control bg-light border-0" value="{{ f.economy_price }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">UPDATE DEPARTURE TIME</label>
+                    <input type="datetime-local" name="dep_time" class="form-control bg-light border-0" value="{{ f.departure_time.strftime('%Y-%m-%dT%H:%M') }}" required>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold py-2">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+<div class="modal fade" id="addFlightModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="{{ url_for('add_flight') }}" method="POST" class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="fw-bold">Schedule New Flight</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Flight Number</label>
+                        <input type="text" name="f_num" class="form-control bg-light border-0" placeholder="SK-102" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Airline</label>
+                        <input type="text" name="airline" class="form-control bg-light border-0" placeholder="SkyHigh" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Source</label>
+                        <input type="text" name="source" class="form-control bg-light border-0" placeholder="Mumbai" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Destination</label>
+                        <input type="text" name="dest" class="form-control bg-light border-0" placeholder="Dubai" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Departure</label>
+                        <input type="datetime-local" name="dep_time" class="form-control bg-light border-0" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Arrival</label>
+                        <input type="datetime-local" name="arr_time" class="form-control bg-light border-0" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Base Price ($)</label>
+                        <input type="number" name="price" class="form-control bg-light border-0" placeholder="450" required>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold py-2">Initialize Flight</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

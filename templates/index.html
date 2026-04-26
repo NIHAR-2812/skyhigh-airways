@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section position-relative d-flex align-items-center" style="background: linear-gradient(rgba(10, 61, 98, 0.6), rgba(10, 61, 98, 0.4)), url('https://images.unsplash.com/photo-1464039397811-476f652a343b?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; background-attachment: fixed; min-height: 100vh;">
+    <div class="container py-5 mt-5">
+        <div class="row align-items-center justify-content-between">
+            
+            <div class="col-lg-5 text-white text-center text-lg-start mb-5 mb-lg-0">
+                <span class="badge bg-white text-primary rounded-pill px-3 py-2 mb-3 fw-bold shadow-sm">Elevate Your Journey</span>
+                <h1 class="display-3 fw-bolder mb-4 lh-sm">Explore the<br>World Together</h1>
+                <p class="lead mb-4 fw-light opacity-75">Experience premium travel with SkyHigh Airways. Book faster, fly smarter, and arrive refreshed.</p>
+                <div class="d-flex gap-3 justify-content-center justify-content-lg-start">
+                    <div class="d-flex align-items-center gap-2"><span class="fs-4">⭐</span> <span class="fw-medium">Top Rated</span></div>
+                    <div class="d-flex align-items-center gap-2 ms-3"><span class="fs-4">🌍</span> <span class="fw-medium">150+ Routes</span></div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="glass-panel">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <span class="fs-4">✈️</span>
+                        <h4 class="text-white fw-bold mb-0">Find Your Flight</h4>
+                    </div>
+                    
+                    <form action="{{ url_for('search_flights') }}" method="GET" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small fw-bold">FROM</label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-white border-0 text-primary fs-5">📍</span>
+                                <input type="text" name="source" class="form-control bg-white border-0 fw-medium" placeholder="City or Airport" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small fw-bold">TO</label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-white border-0 text-primary fs-5">🛬</span>
+                                <input type="text" name="destination" class="form-control bg-white border-0 fw-medium" placeholder="City or Airport" required>
+                            </div>
+                        </div>
+                        <div class="col-12 mt-3">
+                            <div class="d-flex justify-content-between">
+                                <label class="form-label text-white-50 small fw-bold">DEPARTURE</label>
+                                <label class="form-label text-white-50 small fw-normal">(Optional for all flights)</label>
+                            </div>
+                            <input type="date" name="date" class="form-control form-control-lg bg-white border-0 text-dark fw-medium">
+                        </div>
+                        <div class="col-12 mt-4 pt-2">
+                            <button type="submit" class="btn btn-accent btn-lg w-100 fw-bold shadow-lg d-flex justify-content-center align-items-center gap-2">
+                                🔍 Search Availability
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container position-relative z-index-2" style="margin-top: -60px;">
+    <div class="row text-center g-4">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4 rounded-4 transition-up bg-white">
+                <div class="card-body">
+                    <div class="fs-1 mb-3">🛡️</div>
+                    <h5 class="fw-bold text-dark">Safe Travels</h5>
+                    <p class="text-muted small mb-0">Global safety protocols and 24/7 support for ultimate peace of mind.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4 rounded-4 transition-up bg-white">
+                <div class="card-body">
+                    <div class="fs-1 mb-3">💎</div>
+                    <h5 class="fw-bold text-dark">Premium Comfort</h5>
+                    <p class="text-muted small mb-0">Award-winning seating and complimentary inflight entertainment.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4 rounded-4 transition-up bg-white">
+                <div class="card-body">
+                    <div class="fs-1 mb-3">⚡</div>
+                    <h5 class="fw-bold text-dark">Fast Booking</h5>
+                    <p class="text-muted small mb-0">Streamlined digital check-out. Secure your seat in under 2 minutes.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5 py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <h6 class="text-primary fw-bold text-uppercase small tracking-wide">Real-Time Network Updates</h6>
+                    <h2 class="fw-bold mb-0">Live Departures & Arrivals</h2>
+                </div>
+                <div class="text-muted small d-none d-md-block">
+                    🟢 Auto-syncing with network
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle board-table mb-0">
+                        <thead style="background-color: var(--primary-blue); color: white;">
+                            <tr>
+                                <th class="ps-4 py-3 fw-medium">Flight</th>
+                                <th class="py-3 fw-medium">Route</th>
+                                <th class="py-3 fw-medium">Scheduled</th>
+                                <th class="pe-4 py-3 text-end fw-medium">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white">
+                            {% if live_flights %}
+                                {% for f in live_flights %}
+                                <tr>
+                                    <td class="ps-4 py-3">
+                                        <div class="fw-bold text-primary fs-6">{{ f.flight_number }}</div>
+                                        <div class="small text-muted">SkyHigh Air</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-dark d-flex align-items-center gap-2">
+                                            {{ f.source }} <span class="text-muted small">✈️</span> {{ f.destination }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-dark">{{ f.departure_time.strftime('%H:%M') }}</div>
+                                        <div class="small text-muted">Local Time</div>
+                                    </td>
+                                    <td class="pe-4 text-end">
+                                        <span class="badge rounded-pill bg-{{ f.status_color }}-light text-{{ f.status_color }} px-3 py-2 fw-bold border border-{{ f.status_color }} border-opacity-25">
+                                            ● {{ f.status|upper }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted">
+                                        <div class="fs-1 mb-2">📡</div>
+                                        <h5 class="fw-medium">No active flights</h5>
+                                        <p class="small">There are no flights currently scheduled for this window.</p>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5 pb-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h6 class="text-primary fw-bold text-uppercase small">Find Your Next Adventure</h6>
+            <h2 class="fw-bold m-0">Trending Destinations</h2>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="dest-card">
+                <img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=400&q=80" class="w-100" style="height: 350px; object-fit: cover;" alt="London">
+                <div class="dest-overlay d-flex flex-column justify-content-end p-4">
+                    <h4 class="text-white fw-bold mb-1">London</h4>
+                    <p class="text-white-50 small m-0 fw-medium">Direct flights available</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="dest-card">
+                <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=400&q=80" class="w-100" style="height: 350px; object-fit: cover;" alt="Dubai">
+                <div class="dest-overlay d-flex flex-column justify-content-end p-4">
+                    <h4 class="text-white fw-bold mb-1">Dubai</h4>
+                    <p class="text-white-50 small m-0 fw-medium">Premium cabins available</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="dest-card">
+                <img src="https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=400&q=80" class="w-100" style="height: 350px; object-fit: cover;" alt="Mumbai">
+                <div class="dest-overlay d-flex flex-column justify-content-end p-4">
+                    <h4 class="text-white fw-bold mb-1">Mumbai</h4>
+                    <p class="text-white-50 small m-0 fw-medium">High-frequency routes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="dest-card">
+                <img src="https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=400&q=80" class="w-100" style="height: 350px; object-fit: cover;" alt="New York">
+                <div class="dest-overlay d-flex flex-column justify-content-end p-4">
+                    <h4 class="text-white fw-bold mb-1">New York</h4>
+                    <p class="text-white-50 small m-0 fw-medium">Non-stop options</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

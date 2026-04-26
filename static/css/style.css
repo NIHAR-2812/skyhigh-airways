@@ -1,0 +1,281 @@
+/* --- GLOBAL THEME SYNC --- */
+/* Using the exact colors defined in our new base.html */
+:root {
+    --primary-blue: #0A3D62;    
+    --secondary-blue: #3C91E6;  
+    --accent-orange: #F39C12;   
+    --bg-light: #F5F7FA;        
+    --glass-white: rgba(255, 255, 255, 0.15);
+    --glass-border: rgba(255, 255, 255, 0.2);
+}
+
+body {
+    background-color: var(--bg-light);
+    color: #2C3E50;
+}
+
+/* --- HERO & SEARCH PANEL --- */
+.glass-panel {
+    background: var(--glass-white);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+.glass-panel label {
+    color: white;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* Form Inputs inside Glass Panel */
+.glass-panel .form-control {
+    border-color: var(--glass-border) !important;
+}
+.glass-panel .form-control:focus {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: white !important;
+    color: white !important;
+    box-shadow: none;
+}
+.glass-panel .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* --- DESTINATION CARDS --- */
+.dest-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.dest-card img {
+    transition: transform 0.6s ease;
+}
+
+.dest-card:hover img {
+    transform: scale(1.08);
+}
+
+.dest-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(10, 61, 98, 0.2);
+}
+
+.dest-overlay {
+    background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+    transition: background 0.4s ease;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 100%;
+}
+
+.dest-card:hover .dest-overlay {
+    background: linear-gradient(to top, rgba(10, 61, 98, 0.9), transparent);
+}
+
+/* --- BUTTONS --- */
+.btn-primary {
+    background-color: var(--primary-blue);
+    border-color: var(--primary-blue);
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: #072b47;
+    border-color: #072b47;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(10, 61, 98, 0.3);
+}
+
+/* --- SEARCH RESULTS --- */
+.results-header {
+    background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+    padding: 140px 0 60px; /* Accommodates fixed navbar */
+    color: white;
+    margin-bottom: -40px; /* Pulls cards up into the header slightly */
+    padding-bottom: 80px;
+}
+
+.flight-card {
+    border: none;
+    border-radius: 16px;
+    transition: all 0.3s ease;
+    background: #ffffff;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    z-index: 2;
+    position: relative;
+}
+
+.flight-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;
+    border: 1px solid var(--secondary-blue);
+}
+
+.airline-logo-box {
+    background: var(--bg-light);
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    border: 1px solid #eef2f5;
+}
+
+/* Timeline specific styling */
+.timeline-dot {
+    width: 12px;
+    height: 12px;
+    background: white;
+    border: 3px solid var(--primary-blue);
+    border-radius: 50%;
+    display: inline-block;
+    z-index: 2;
+}
+
+.timeline-line {
+    flex-grow: 1;
+    height: 2px;
+    background: #dce1e6;
+    margin: 0 10px;
+    position: relative;
+}
+
+.timeline-line span {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    padding: 0 5px;
+    color: var(--secondary-blue);
+    font-size: 1.2rem;
+}
+
+.price-tag {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--primary-blue);
+}
+
+/* --- SEAT SELECTION --- */
+.plane-container {
+    background: #ffffff;
+    border-radius: 60px 60px 20px 20px;
+    border: 2px solid #eef2f5;
+    position: relative;
+    padding-top: 60px;
+    box-shadow: inset 0 10px 20px rgba(0,0,0,0.02);
+}
+
+.seat-btn {
+    border-radius: 10px;
+    height: 50px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border: 2px solid transparent;
+}
+
+.seat-btn:not(.disabled):hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* Seat Colors Redefined for UX */
+.seat-btn.btn-success { 
+    background-color: #E8F5E9; 
+    color: #2E7D32; 
+    border-color: #C8E6C9;
+} /* Available - Soft Green */
+.seat-btn.btn-success:hover {
+    background-color: #C8E6C9;
+}
+
+.seat-btn.btn-danger { 
+    background-color: #F5F7FA; 
+    color: #94A3B8; 
+    border-color: #E2E8F0;
+    cursor: not-allowed;
+} /* Booked - Disabled Grey */
+
+.seat-btn.btn-primary { 
+    background-color: var(--accent-orange); 
+    color: white; 
+    border-color: var(--accent-orange);
+    box-shadow: 0 4px 10px rgba(243, 156, 18, 0.3);
+} /* Selected - Orange Alert */
+
+/* --- AUTH & FORMS --- */
+.auth-card {
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+}
+
+.input-group-text {
+    border-right: none;
+    background-color: transparent;
+    color: var(--primary-blue);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--secondary-blue) !important;
+    box-shadow: 0 0 0 0.25rem rgba(60, 145, 230, 0.15) !important;
+}
+
+/* --- DASHBOARD BADGES & TABLES --- */
+.table > :not(caption) > * > * {
+    padding: 1rem 1rem; /* Better spacing for tables */
+}
+
+.board-table tbody tr {
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.board-table tbody tr:hover {
+    background-color: #ffffff;
+    transform: scale(1.01);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    border-radius: 8px;
+}
+
+/* Soft colored badges */
+.bg-primary-light { background-color: rgba(10, 61, 98, 0.1) !important; color: var(--primary-blue); }
+.bg-success-light { background-color: rgba(40, 167, 69, 0.1) !important; color: #28a745; }
+.bg-warning-light { background-color: rgba(243, 156, 18, 0.1) !important; color: var(--accent-orange); animation: pulse-orange 2s infinite; }
+.bg-secondary-light { background-color: rgba(148, 163, 184, 0.1) !important; color: #64748B; }
+
+@keyframes pulse-orange {
+    0% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.4); }
+    70% { box-shadow: 0 0 0 6px rgba(243, 156, 18, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); }
+}
+
+/* --- TICKETS & PRINT --- */
+.ticket-card {
+    border-top: 6px solid var(--primary-blue) !important; 
+    border-radius: 20px;
+}
+
+.border-dashed {
+    border-top: 2px dashed #E2E8F0;
+    opacity: 1;
+}
+
+@media print {
+    .no-print, .navbar, footer { display: none !important; }
+    body { background: white !important; }
+    .ticket-card { box-shadow: none !important; border: 1px solid #ddd !important; }
+}

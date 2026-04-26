@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="results-header pt-5 pb-5 mb-5 position-relative">
+    <div class="container mt-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+            <div>
+                <h2 class="fw-bolder mb-1 text-white display-6">My Bookings</h2>
+                <p class="text-white-50 m-0 fw-medium">Manage your upcoming and past travels</p>
+            </div>
+            <a href="/" class="btn btn-accent rounded-pill px-4 py-2 shadow-sm fw-bold">
+                + New Booking
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5 position-relative z-index-2" style="margin-top: -40px;">
+    {% if bookings %}
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead style="background-color: var(--bg-light);">
+                        <tr class="text-muted small text-uppercase tracking-wider">
+                            <th class="ps-4 py-3 fw-bold border-bottom-0">PNR / Flight</th>
+                            <th class="py-3 fw-bold border-bottom-0">Route</th>
+                            <th class="py-3 fw-bold border-bottom-0">Departure</th>
+                            <th class="py-3 fw-bold border-bottom-0">Status</th>
+                            <th class="pe-4 py-3 text-end fw-bold border-bottom-0">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bookings %}
+                        <tr>
+                            <td class="ps-4 py-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="p-1 bg-white border rounded-3 shadow-sm d-none d-sm-block">
+                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=50x50&data=http://YOUR_IP:5000/ticket/{{ b.pnr }}" 
+                                             alt="QR" style="width: 45px; height: 45px; object-fit: contain;">
+                                    </div>
+                                    <div>
+                                        <div class="fw-black text-primary fs-5 mb-0" style="letter-spacing: 1px;">{{ b.pnr }}</div>
+                                        <div class="small text-muted fw-bold">{{ b.flight_number }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark fs-6 d-flex align-items-center gap-2">
+                                    {{ b.source[:3]|upper }} <span class="text-muted small">✈️</span> {{ b.destination[:3]|upper }}
+                                </div>
+                                <div class="small text-muted">{{ b.source }} to {{ b.destination }}</div>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark">{{ b.departure_time.strftime('%d %b, %Y') }}</div>
+                                <div class="small text-muted fw-medium">{{ b.departure_time.strftime('%H:%M') }} Local</div>
+                            </td>
+                            <td>
+                                {% if b.status == 'confirmed' %}
+                                    <span class="badge rounded-pill bg-success-light text-success px-3 py-2 fw-bold border border-success border-opacity-25">
+                                        ● Confirmed
+                                    </span>
+                                {% else %}
+                                    <span class="badge rounded-pill bg-secondary-light text-secondary px-3 py-2 fw-bold border border-secondary border-opacity-25">
+                                        ● Cancelled
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="pe-4 text-end">
+                                <div class="btn-group shadow-sm rounded-pill overflow-hidden border">
+                                    <a href="{{ url_for('view_ticket', pnr=b.pnr) }}" class="btn btn-sm btn-light px-3 py-2 fw-bold text-primary hover-primary">
+                                        View Pass
+                                    </a>
+                                    {% if b.status == 'confirmed' %}
+                                    <div class="border-start border-opacity-50"></div>
+                                    <form action="{{ url_for('cancel_booking', booking_id=b.id) }}" method="POST" class="d-inline m-0" onsubmit="return confirm('Are you sure you want to cancel this booking? This action cannot be undone.');">
+                                        <button type="submit" class="btn btn-sm btn-light px-3 py-2 fw-bold text-danger hover-danger">
+                                            Cancel
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="row justify-content-center">
+            <div class="col-lg-6 text-center">
+                <div class="card border-0 shadow-sm rounded-4 py-5 px-4 bg-white">
+                    <div class="display-1 mb-3 opacity-50">🎫</div>
+                    <h3 class="fw-bold text-dark mb-3">No Bookings Yet</h3>
+                    <p class="text-muted mb-4">You don't have any upcoming trips. Ready to explore the world with SkyHigh?</p>
+                    <a href="/" class="btn btn-primary btn-lg px-5 rounded-pill fw-bold shadow-sm">
+                        Find a Flight
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

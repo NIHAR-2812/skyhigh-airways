@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="results-header">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-3">
+                <li class="breadcrumb-item"><a href="/" class="text-white-50 text-decoration-none hover-white">Home</a></li>
+                <li class="breadcrumb-item active text-white fw-medium" aria-current="page">Search Results</li>
+            </ol>
+        </nav>
+        
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+            <div>
+                <h1 class="fw-bolder display-5 mb-2 text-white">
+                    {{ source }} <span class="opacity-75 fs-4 mx-2">✈️</span> {{ dest }}
+                </h1>
+            </div>
+            <div class="mb-2">
+                <span class="badge bg-white text-primary rounded-pill px-4 py-2 fw-bold shadow-sm fs-6">
+                    {{ flights|length }} Flights Available
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5 position-relative z-index-2">
+    {% if flights %}
+        <div class="row">
+            <div class="col-12">
+                {% for flight in flights %}
+                <div class="card flight-card mb-4">
+                    <div class="card-body p-4">
+                        <div class="row align-items-center text-center text-md-start">
+                            
+                            <div class="col-md-2 mb-4 mb-md-0">
+                                <div class="airline-logo-box">
+                                    <h6 class="fw-bolder mb-2 text-dark text-uppercase" style="letter-spacing: 0.5px;">{{ flight.airline }}</h6>
+                                    <span class="badge bg-primary-light text-primary rounded-pill px-3 py-1 fw-bold">
+                                        {{ flight.flight_number }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3 col-5 text-md-center">
+                                <div class="display-6 fw-bold text-dark mb-1">{{ flight.departure_time.strftime('%H:%M') }}</div>
+                                <div class="fw-bold fs-5">{{ flight.source[:3]|upper }}</div>
+                                <div class="text-muted small fw-medium mt-1">{{ flight.departure_time.strftime('%d %b %Y') }}</div>
+                            </div>
+
+                            <div class="col-md-2 col-2 px-0 text-center d-flex flex-column justify-content-center">
+                                <div class="text-muted small mb-2 fw-bold text-uppercase tracking-wider">Non-stop</div>
+                                <div class="d-flex align-items-center justify-content-center w-100">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-line w-100">
+                                        <span>✈️</span>
+                                    </div>
+                                    <div class="timeline-dot"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3 col-5 text-md-center">
+                                <div class="display-6 fw-bold text-dark mb-1">{{ flight.arrival_time.strftime('%H:%M') }}</div>
+                                <div class="fw-bold fs-5">{{ flight.destination[:3]|upper }}</div>
+                                <div class="text-muted small fw-medium mt-1">{{ flight.arrival_time.strftime('%d %b %Y') }}</div>
+                            </div>
+
+                            <div class="col-md-2 text-md-end mt-4 mt-md-0 border-start-md ps-md-4 pt-3 pt-md-0" style="border-left: 1px solid #eef2f5;">
+                                <div class="text-muted small fw-bold text-uppercase tracking-wider mb-1">Economy From</div>
+                                <div class="price-tag display-6 fw-black mb-3">${{ flight.economy_price|int }}</div>
+                                
+                                <a href="{{ url_for('select_seats', flight_id=flight.id) }}" 
+                                   class="btn btn-accent w-100 rounded-pill fw-bold py-2 shadow-sm transition-up book-flight-btn"
+                                   data-departure="{{ flight.departure_time.strftime('%Y-%m-%dT%H:%M:%S') }}">
+                                    Book Now →
+                                </a>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}
+        <div class="row justify-content-center">
+            <div class="col-lg-6 text-center">
+                <div class="card border-0 shadow-sm rounded-4 py-5 px-4 bg-white">
+                    <div class="display-1 mb-3 opacity-50">📭</div>
+                    <h3 class="fw-bold text-dark mb-3">No Flights Found</h3>
+                    <p class="text-muted mb-4">We couldn't find any scheduled flights for this specific route and date. Try adjusting your search criteria.</p>
+                    <a href="/" class="btn btn-primary btn-lg px-5 rounded-pill fw-bold shadow-sm">
+                        Modify Search
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const buttons = document.querySelectorAll('.book-flight-btn');
+        const now = new Date(); // Gets the user's exact current time
+
+        buttons.forEach(btn => {
+            // Read the departure time from the HTML we injected
+            const departureTimeStr = btn.getAttribute('data-departure');
+            const departureTime = new Date(departureTimeStr);
+
+            // If current time is past the departure time...
+            if (now > departureTime) {
+                // Remove the action orange class and interactions
+                btn.classList.remove('btn-accent', 'transition-up', 'shadow-sm');
+                
+                // Add a muted, disabled styling
+                btn.classList.add('btn-secondary', 'disabled');
+                
+                // Block clicking completely
+                btn.style.pointerEvents = 'none';
+                
+                // Change the text to inform the user
+                btn.innerHTML = 'Departed 🛑';
+            }
+        });
+    });
+</script>
+
+{% endblock %}

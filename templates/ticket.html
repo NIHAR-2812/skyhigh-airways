@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="results-header pt-5 pb-5 mb-5 position-relative">
+    <div class="container mt-4 text-center">
+        <h2 class="fw-bolder mb-1 text-white display-6">Your Boarding Pass</h2>
+        <p class="text-white-50 m-0 fw-medium">Ready for takeoff. Have a safe flight!</p>
+    </div>
+</div>
+
+<div class="container mb-5 position-relative z-index-2" style="margin-top: -60px;">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden ticket-card bg-white">
+                
+                <div class="card-header p-4 p-md-5 border-0" style="background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <span class="badge bg-success text-white px-3 py-2 rounded-pill fw-bold small mb-2 d-inline-block shadow-sm">
+                                ● CONFIRMED
+                            </span>
+                            <h3 class="fw-bold m-0 text-white tracking-wide">SkyHigh E-Ticket</h3>
+                        </div>
+                        <div class="text-md-end bg-white bg-opacity-10 p-3 rounded-3 border border-white border-opacity-25">
+                            <h6 class="text-uppercase small fw-bold text-white-50 mb-1">Booking Reference (PNR)</h6>
+                            <h2 class="fw-black m-0 text-white" style="letter-spacing: 2px;">{{ booking.pnr }}</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="p-4 p-md-5 pb-4">
+                        
+                        <div class="row align-items-center mb-5">
+                            <div class="col-sm-4 text-center text-sm-start mb-4 mb-sm-0">
+                                <h1 class="display-3 fw-black text-dark mb-0 lh-1">{{ booking.source[:3]|upper }}</h1>
+                                <p class="text-muted fw-bold mt-2 mb-0">{{ booking.source }}</p>
+                            </div>
+                            
+                            <div class="col-sm-4 text-center mb-4 mb-sm-0">
+                                <div class="d-inline-block p-2 bg-white border rounded-3 shadow-sm mb-2 transition-up">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ booking.pnr }}" alt="QR Code" class="img-fluid" style="width: 90px;">
+                                </div>
+                                <div class="text-primary fs-5 fw-bold mt-1 text-uppercase small tracking-wider">Scan at Gate</div>
+                            </div>
+                            
+                            <div class="col-sm-4 text-center text-sm-end">
+                                <h1 class="display-3 fw-black text-dark mb-0 lh-1">{{ booking.destination[:3]|upper }}</h1>
+                                <p class="text-muted fw-bold mt-2 mb-0">{{ booking.destination }}</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-4 bg-light p-4 rounded-4 border">
+                            <div class="col-6 col-md-3">
+                                <label class="small fw-bold text-muted text-uppercase tracking-wider">Flight</label>
+                                <p class="h5 fw-bold mb-0 text-primary">{{ booking.flight_number }}</p>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="small fw-bold text-muted text-uppercase tracking-wider">Airline</label>
+                                <p class="h5 fw-bold mb-0 text-dark">{{ booking.airline }}</p>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="small fw-bold text-muted text-uppercase tracking-wider">Date</label>
+                                <p class="h5 fw-bold mb-0 text-dark">{{ booking.departure_time.strftime('%d %b %Y') }}</p>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="small fw-bold text-muted text-uppercase tracking-wider">Time</label>
+                                <p class="h5 fw-bold mb-0 text-dark">{{ booking.departure_time.strftime('%H:%M') }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="position-relative">
+                        <hr class="border-dashed my-0" style="border-color: #cbd5e1;">
+                        <div class="position-absolute top-50 start-0 translate-middle rounded-circle bg-light" style="width: 30px; height: 30px; margin-left: -15px;"></div>
+                        <div class="position-absolute top-50 end-0 translate-middle rounded-circle bg-light" style="width: 30px; height: 30px; margin-right: -45px;"></div>
+                    </div>
+
+                    <div class="p-4 p-md-5 pt-4">
+                        <h6 class="fw-bold mb-4 text-primary small text-uppercase tracking-wider d-flex align-items-center gap-2">
+                            <span>👥</span> Passenger Manifest
+                        </h6>
+                        <div class="table-responsive">
+                            <table class="table table-borderless align-middle mb-0">
+                                <thead>
+                                    <tr class="text-muted small text-uppercase tracking-wider border-bottom">
+                                        <th class="ps-0 pb-3">Passenger Name</th>
+                                        <th class="pb-3">Age</th>
+                                        <th class="text-end pe-0 pb-3">Seat Number</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for p in passengers %}
+                                    <tr class="border-bottom border-light">
+                                        <td class="ps-0 py-3 fw-bolder text-dark fs-5">{{ p.name }}</td>
+                                        <td class="py-3 text-muted fw-medium">{{ p.age }} yrs</td>
+                                        <td class="text-end pe-0 py-3">
+                                            <span class="badge bg-primary-light text-primary rounded-3 px-3 py-2 fs-6 fw-bold border border-primary border-opacity-25">
+                                                Seat {{ p.seat_number }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-white p-4 p-md-5 border-top border-light no-print">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <button onclick="window.print()" class="btn btn-outline-primary w-100 rounded-pill fw-bold py-3 d-flex justify-content-center align-items-center gap-2 transition-up">
+                                🖨️ Print Boarding Pass
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="{{ url_for('my_bookings') }}" class="btn btn-primary w-100 rounded-pill fw-bold py-3 d-flex justify-content-center align-items-center gap-2 shadow-sm transition-up">
+                                Back to Bookings <span>→</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

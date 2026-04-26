@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="results-header pt-5 pb-5 mb-5 text-center position-relative">
+    <div class="container mt-5">
+        <h2 class="fw-bolder text-white mb-0">Select Your Seats</h2>
+        <p class="text-white-50 mt-2 mb-0 fs-5">Flight <span class="text-white fw-bold">{{ flight.flight_number }}</span> | {{ flight.airline }}</p>
+    </div>
+</div>
+
+<div class="container mb-5 position-relative z-index-2" style="margin-top: -40px;">
+    <div class="row gx-lg-5">
+        <div class="col-lg-7 mb-4 mb-lg-0">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    
+                    <div class="d-flex justify-content-center gap-4 mb-5 pb-4 border-bottom">
+                        <div class="d-flex align-items-center small fw-bold text-muted text-uppercase tracking-wider">
+                            <div class="seat-btn btn-success me-2 rounded-2" style="width: 25px; height: 25px; pointer-events: none;"></div> Available
+                        </div>
+                        <div class="d-flex align-items-center small fw-bold text-muted text-uppercase tracking-wider">
+                            <div class="seat-btn btn-danger me-2 rounded-2" style="width: 25px; height: 25px; pointer-events: none;"></div> Occupied
+                        </div>
+                        <div class="d-flex align-items-center small fw-bold text-muted text-uppercase tracking-wider">
+                            <div class="seat-btn btn-primary me-2 rounded-2" style="width: 25px; height: 25px; pointer-events: none;"></div> Selected
+                        </div>
+                    </div>
+
+                    <style>
+                        /* Creates the visual middle aisle without changing HTML structure */
+                        .seat-wrapper:nth-child(6n + 3) {
+                            margin-right: 30px;
+                        }
+                    </style>
+
+                    <div class="plane-container mx-auto p-4 p-md-5" style="max-width: 420px;">
+                        <div class="text-center mb-5 small fw-bolder text-uppercase tracking-widest text-muted">
+                            <span class="fs-4 d-block mb-1">⬆</span> Cockpit / Front
+                        </div>
+                        
+                        <div class="row row-cols-6 g-2 justify-content-center">
+                            {% for seat in seats %}
+                            <div class="col seat-wrapper">
+                                <button type="button" 
+                                    class="btn seat-btn w-100 shadow-sm {% if seat.is_booked %}btn-danger disabled{% else %}btn-success{% endif %}"
+                                    data-seat-id="{{ seat.id }}"
+                                    data-seat-num="{{ seat.seat_number }}"
+                                    onclick="toggleSeat(this)">
+                                    {{ seat.seat_number }}
+                                </button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mt-5 pt-3 border-top text-center text-muted small fw-bolder text-uppercase tracking-widest">
+                            Tail Section
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 rounded-4 sticky-top" style="top: 110px;">
+                <div class="card-body p-4 p-md-5">
+                    <h5 class="fw-bolder mb-4 border-bottom pb-3">Reservation Summary</h5>
+                    
+                    <div class="p-4 rounded-4 mb-4" style="background-color: var(--bg-light); border: 1px solid #eef2f5;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-muted small fw-bold text-uppercase tracking-wider">Route</span>
+                            <span class="fw-bolder fs-5 text-dark">{{ flight.source[:3]|upper }} ✈ {{ flight.destination[:3]|upper }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small fw-bold text-uppercase tracking-wider">Class</span>
+                            <span class="badge bg-primary-light px-3 py-2 fw-bold text-primary border border-primary border-opacity-25">Economy</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-5">
+                        <label class="text-muted small fw-bold mb-2 text-uppercase tracking-wider">Selected Seats</label>
+                        <div id="selected-list" class="h4 fw-black text-primary mb-0">None</div>
+                    </div>
+
+                    <form action="/book/passenger_details" method="POST" id="booking-form">
+                        <input type="hidden" name="seat_ids" id="seat_ids_input">
+                        <input type="hidden" name="flight_id" value="{{ flight.id }}">
+                        
+                        <button type="submit" class="btn btn-accent btn-lg w-100 py-3 fw-bold rounded-pill shadow-sm transition-up d-flex justify-content-center align-items-center gap-2" id="confirm-btn" disabled>
+                             Continue to Checkout <span>→</span>
+                        </button>
+                    </form>
+                    
+                    <div class="text-center mt-4 text-muted small d-flex justify-content-center align-items-center gap-2">
+                        <span>🛡️</span> Free cancellation within 24 hours.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedSeats = [];
+    function toggleSeat(btn) {
+        const seatId = btn.getAttribute('data-seat-id');
+        const seatNum = btn.getAttribute('data-seat-num');
+
+        if (btn.classList.contains('btn-success')) {
+            btn.classList.replace('btn-success', 'btn-primary');
+            selectedSeats.push({id: seatId, num: seatNum});
+        } else if (btn.classList.contains('btn-primary')) {
+            btn.classList.replace('btn-primary', 'btn-success');
+            selectedSeats = selectedSeats.filter(s => s.id !== seatId);
+        }
+        updateSummary();
+    }
+
+    function updateSummary() {
+        // Sort seats alphabetically/numerically for a clean display
+        const listText = selectedSeats.map(s => s.num).sort((a, b) => a.localeCompare(b, undefined, {numeric: true})).join(', ') || 'None';
+        document.getElementById('selected-list').innerText = listText;
+        document.getElementById('seat_ids_input').value = selectedSeats.map(s => s.id).join(',');
+        
+        // Disable button if no seats selected
+        const confirmBtn = document.getElementById('confirm-btn');
+        confirmBtn.disabled = selectedSeats.length === 0;
+        
+        // Add a visual pulse to the button when active
+        if(selectedSeats.length > 0) {
+            confirmBtn.classList.add('shadow-lg');
+        } else {
+            confirmBtn.classList.remove('shadow-lg');
+        }
+    }
+</script>
+{% endblock %}

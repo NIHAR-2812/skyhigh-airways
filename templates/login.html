@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="position-relative d-flex align-items-center py-5" style="background: linear-gradient(rgba(10, 61, 98, 0.7), rgba(10, 61, 98, 0.8)), url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; min-height: 100vh; margin-top: -80px; padding-top: 120px !important;">
+    <div class="container z-index-2">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                
+                <div class="card auth-card bg-white overflow-hidden transition-up">
+                    <div style="height: 6px; background: linear-gradient(90deg, var(--primary-blue), var(--secondary-blue));"></div>
+                    
+                    <div class="card-body p-4 p-sm-5">
+                        <div class="text-center mb-5">
+                            <div class="fs-1 mb-2">👋</div>
+                            <h2 class="fw-bolder text-dark mb-1">Welcome Back</h2>
+                            <p class="text-muted fw-medium m-0">Sign in to your SkyHigh account</p>
+                        </div>
+
+                        <form action="{{ url_for('login') }}" method="POST">
+                            <div class="mb-4">
+                                <label class="form-label small fw-bold text-muted text-uppercase tracking-wider">Email Address</label>
+                                <div class="input-group input-group-lg shadow-sm rounded-3 overflow-hidden">
+                                    <span class="input-group-text bg-light border-0 px-3">📧</span>
+                                    <input type="email" name="email" class="form-control bg-light border-0 fs-6" placeholder="name@example.com" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="form-label small fw-bold text-muted text-uppercase tracking-wider m-0">Password</label>
+                                    <a href="#" class="small text-decoration-none fw-bold text-secondary hover-primary">Forgot?</a>
+                                </div>
+                                <div class="input-group input-group-lg shadow-sm rounded-3 overflow-hidden">
+                                    <span class="input-group-text bg-light border-0 px-3">🔒</span>
+                                    <input type="password" name="password" class="form-control bg-light border-0 fs-6" placeholder="••••••••" required>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-accent btn-lg w-100 fw-bold shadow-sm rounded-pill py-3 mt-2 transition-up">
+                                Sign In
+                            </button>
+
+                            <div class="text-center mt-5">
+                                <span class="text-muted small fw-medium">New to SkyHigh?</span> 
+                                <a href="{{ url_for('register') }}" class="fw-bold text-primary text-decoration-none ms-1 border-bottom border-primary pb-1">Create Account</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <a href="/" class="text-white-50 text-decoration-none small fw-medium hover-white">← Back to Homepage</a>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
